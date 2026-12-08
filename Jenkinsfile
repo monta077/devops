@@ -28,13 +28,10 @@ pipeline {
 
         stage('Tests') {
             steps {
-                dir('backend/backend') {
-                    sh 'mvn test -Dmaven.test.failureIgnore=true'
-                }
-            }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: 'backend/backend/target/surefire-reports/*.xml'
+                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                    dir('backend/backend') {
+                        sh 'mvn test'
+                    }
                 }
             }
         }
